@@ -112,6 +112,9 @@ struct now_playing_state {
     int album_year;      // 0 = unknown/absent
     char bit_info[64];   // e.g. "16-bit / 44.1kHz"; empty = absent
     bool next_track_none; // "next_track_none":true - UHC positively knows nothing is next
+    // Roon play modes (UHC passes them through from the sidecar; absent = unknown = off).
+    uint8_t repeat_mode;  // CONTROLLER_REPEAT_*
+    bool shuffle;
 };
 
 // Device operational state for safe volume control
@@ -460,6 +463,7 @@ static void ui_media_enrichment_cb(void *arg) {
         return;
     }
     controller_view_compat_apply_media_enrichment(view);
+    controller_presentation_set_play_modes(view->repeat_mode, view->shuffle);
     free(view);
 }
 
@@ -477,6 +481,8 @@ static void post_ui_media_enrichment(const struct now_playing_state *state) {
     controller_media_enrichment_view_init(
         view, state->next_track_title, state->next_track_artist,
         state->album_year, state->bit_info, state->next_track_none);
+    view->repeat_mode = state->repeat_mode;
+    view->shuffle = state->shuffle;
     if (!platform_task_post_to_ui(ui_media_enrichment_cb, view)) {
         free(view);
     }
@@ -542,6 +548,8 @@ static void default_now_playing(struct now_playing_state *state) {
     state->album_year = 0;
     state->bit_info[0] = '\0';
     state->next_track_none = false;
+    state->repeat_mode = CONTROLLER_REPEAT_OFF;
+    state->shuffle = false;
 }
 
 static void post_ui_update(const struct now_playing_state *state) {
@@ -924,6 +932,16 @@ static bool fetch_now_playing(struct now_playing_state *state) {
 
     // Only ever true, only with positive evidence from UHC; absent = unknown.
     state->next_track_none = strstr(resp, "\"next_track_none\":true") != NULL;
+
+    // Play modes - display-only icons. Anything unrecognised or absent = off.
+    if (strstr(resp, "\"repeat\":\"one\"")) {
+        state->repeat_mode = CONTROLLER_REPEAT_ONE;
+    } else if (strstr(resp, "\"repeat\":\"all\"")) {
+        state->repeat_mode = CONTROLLER_REPEAT_ALL;
+    } else {
+        state->repeat_mode = CONTROLLER_REPEAT_OFF;
+    }
+    state->shuffle = strstr(resp, "\"shuffle\":true") != NULL;
 
     // Note: Don't parse zones from now_playing response - it doesn't have zone_name
     // Zones are parsed from /zones endpoint in refresh_zone_label()

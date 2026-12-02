@@ -110,6 +110,13 @@ void controller_presentation_seek_adjust(int32_t ticks) {
     ui_seek_adjust(ticks);
 }
 
+_Static_assert(UI_REPEAT_OFF == CONTROLLER_REPEAT_OFF && UI_REPEAT_ALL == CONTROLLER_REPEAT_ALL &&
+               UI_REPEAT_ONE == CONTROLLER_REPEAT_ONE, "ui.h and controller_presentation.h repeat modes must match");
+
+void controller_presentation_set_play_modes(uint8_t repeat_mode, bool shuffle) {
+    ui_set_play_modes(repeat_mode, shuffle);
+}
+
 void controller_presentation_set_media_enrichment(
     const char *next_track_title, const char *next_track_artist,
     int32_t album_year, const char *bit_info,

@@ -80,4 +80,6 @@ void controller_media_enrichment_view_init(
     view->album_year = album_year;
     copy_bounded(view->bit_info, sizeof(view->bit_info), bit_info);
     view->next_track_none = next_track_none;
+    view->repeat_mode = 0;  /* CONTROLLER_REPEAT_OFF; the bridge sets these after init */
+    view->shuffle = false;
 }

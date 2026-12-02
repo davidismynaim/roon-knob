@@ -97,6 +97,11 @@ void ui_set_next_track(const char *title, const char *artist) {
     s_next_track_title = title;
     s_next_track_artist = artist;
 }
+void ui_set_play_modes(uint8_t repeat_mode, bool shuffle) {
+    (void)repeat_mode;
+    (void)shuffle;
+}
+
 void ui_set_next_track_none(bool none) {
     s_next_track_none = none;
 }

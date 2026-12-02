@@ -2,6 +2,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -40,6 +41,10 @@ void ui_set_album(const char *album);  // Album name (line3) - previously receiv
 // display layer built ahead of whatever eventually calls them.
 void ui_set_album_year(int year);  // 0 = unknown/absent; combined into the album row as "Album (Year)"
 void ui_set_bit_info(const char *text);  // e.g. "16-bit / 44.1kHz"; NULL/empty hides the row
+#define UI_REPEAT_OFF 0  // values match CONTROLLER_REPEAT_* (checked in controller_presentation_dial.c)
+#define UI_REPEAT_ALL 1
+#define UI_REPEAT_ONE 2
+void ui_set_play_modes(uint8_t repeat_mode, bool shuffle);  // UI_REPEAT_* + shuffle; detail-screen icons, shown only while on
 void ui_set_next_track_none(bool none);  // true = positively known nothing is next: shows "Coming up... Nothing" when no title is set; false = unknown (hides the group)
 void ui_set_next_track(const char *title, const char *artist);  // NULL/empty title hides "Coming up..." and both rows below it
 void ui_show_volume_change(float vol, float vol_step);  // Show volume overlay when adjusting

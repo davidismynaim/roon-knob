@@ -56,6 +56,17 @@ void controller_presentation_seek_adjust(int32_t ticks);
  * in that case), album_year 0 means unknown, empty bit_info means absent, and
  * next_track_none true means positively known nothing is next (only honored
  * when next_track_title is empty; false = unknown). A no-op on targets with no detail screen. */
+/*
+ * Roon play modes for the Dial's detail screen: a repeat icon under the dB
+ * readout and a shuffle icon under the battery %, each shown only while the
+ * mode is on (display only). repeat_mode: CONTROLLER_REPEAT_OFF/ALL/ONE;
+ * OFF also covers "unknown". Targets without a detail screen ignore it.
+ */
+#define CONTROLLER_REPEAT_OFF 0
+#define CONTROLLER_REPEAT_ALL 1
+#define CONTROLLER_REPEAT_ONE 2
+void controller_presentation_set_play_modes(uint8_t repeat_mode, bool shuffle);
+
 void controller_presentation_set_media_enrichment(
     const char *next_track_title, const char *next_track_artist,
     int32_t album_year, const char *bit_info,

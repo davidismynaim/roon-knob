@@ -59,6 +59,8 @@ typedef struct {
     int32_t album_year;
     char bit_info[CONTROLLER_ENRICHMENT_BIT_INFO_CAPACITY];
     bool next_track_none;  /* true = positively known nothing is next; false = unknown */
+    uint8_t repeat_mode;   /* CONTROLLER_REPEAT_*; init leaves it OFF (set by the bridge after init) */
+    bool shuffle;          /* init leaves it false */
 } controller_media_enrichment_view_t;
 
 void controller_media_view_init(

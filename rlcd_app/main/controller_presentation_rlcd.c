@@ -52,6 +52,11 @@ void controller_presentation_seek_adjust(int32_t ticks) {
     (void)ticks;
 }
 
+void controller_presentation_set_play_modes(uint8_t repeat_mode, bool shuffle) {
+    (void)repeat_mode;  // no detail screen on this target
+    (void)shuffle;
+}
+
 void controller_presentation_set_media_enrichment(
     const char *next_track_title, const char *next_track_artist,
     int32_t album_year, const char *bit_info,
