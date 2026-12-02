@@ -92,6 +92,7 @@ static void clear_content_on_ui(void *arg) {
     controller_presentation_set_artwork("");
     controller_presentation_update("Vinyl", "Nothing playing", "", false, 0.0f, 0.0f, 255.0f, 1.0f, 0, 0);
     controller_presentation_set_media_enrichment("", "", 0, "", false);
+    controller_presentation_set_play_modes(CONTROLLER_REPEAT_OFF, false);  // Vinyl has no repeat/shuffle
 }
 
 // Hand the media display back to Roon on leaving the Vinyl source (UI task).
@@ -198,6 +199,7 @@ static void apply_on_ui(void *arg) {
         controller_presentation_set_media_enrichment(
             track->next_title, track->next_artist, track->year, "Analogue",
             track->next_none);
+        controller_presentation_set_play_modes(CONTROLLER_REPEAT_OFF, false);
         os_mutex_lock(&s_lock);
         s_content_ready = true;
         os_mutex_unlock(&s_lock);

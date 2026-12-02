@@ -39,6 +39,9 @@ bool font_manager_has_icons(void);    // Icon fonts loaded?
 #define ICON_MIC            "\xEE\x80\xA9"  // U+E029 (44px font only)
 #define ICON_SKIP_PREV      "\xEE\x81\x85"  // U+E045
 #define ICON_SKIP_NEXT      "\xEE\x81\x84"  // U+E044
+#define ICON_REPEAT         "\xEE\x81\x80"  // U+E040 repeat (queue)
+#define ICON_REPEAT_ONE     "\xEE\x81\x81"  // U+E041 repeat_one (track)
+#define ICON_SHUFFLE        "\xEE\x81\x83"  // U+E043 shuffle
 
 // Volume
 #define ICON_VOLUME_UP      "\xEE\x81\x90"  // U+E050

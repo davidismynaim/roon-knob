@@ -78,6 +78,8 @@ struct ui_state {
     char next_line1[128]; // Next track title (radio "up next"); empty = absent
     char next_line2[128]; // Next track artist
     bool next_track_none; // Positively known: nothing is coming next (shows "Nothing"); false = unknown
+    uint8_t repeat_mode;  // UI_REPEAT_OFF/ALL/ONE (OFF also = unknown)
+    bool shuffle;
 };
 
 // UI widgets - Blue Knob inspired design
@@ -329,6 +331,11 @@ static lv_obj_t *s_detail_battery_icon;
 static lv_obj_t *s_detail_battery_pct_label;  // "72%" beneath the icon
 static lv_obj_t *s_detail_volume_label;       // Numeric volume (format_volume_text)
 static lv_obj_t *s_detail_db_label;           // dB-equivalent (derive_volume_db_equivalent)
+// Play-mode icons (2 Dec 2026, owner layout): repeat directly below the dB
+// readout, shuffle directly below the battery %, both on the "Coming up"
+// line. Display only, hidden unless the mode is on.
+static lv_obj_t *s_detail_repeat_icon;
+static lv_obj_t *s_detail_shuffle_icon;
 
 // Large semi-transparent play/pause confirmation icon - shown briefly
 // (ui_show_playback_feedback) whenever playback is toggled, whether from
@@ -1850,6 +1857,24 @@ static void build_detail_overlay(void) {
         lv_label_set_long_mode(s_detail_db_label, LV_LABEL_LONG_CLIP);
         lv_label_set_text(s_detail_db_label, "");
         lv_obj_align(s_detail_db_label, LV_ALIGN_BOTTOM_MID, 0, 0);
+
+        // Play-mode icons - children of the overlay (not the groups, which
+        // clip to their own box), aligned just under each group.
+        s_detail_repeat_icon = lv_label_create(s_detail_overlay);
+        lv_obj_set_style_text_font(s_detail_repeat_icon, font_icon_small(), 0);
+        lv_obj_set_style_text_color(s_detail_repeat_icon, lv_color_hex(0x8fd3ff), 0);
+        lv_label_set_text(s_detail_repeat_icon, ICON_REPEAT);
+        lv_obj_align_to(s_detail_repeat_icon, volume_group, LV_ALIGN_OUT_BOTTOM_MID, 0, 2);
+        lv_obj_remove_flag(s_detail_repeat_icon, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_add_flag(s_detail_repeat_icon, LV_OBJ_FLAG_HIDDEN);
+
+        s_detail_shuffle_icon = lv_label_create(s_detail_overlay);
+        lv_obj_set_style_text_font(s_detail_shuffle_icon, font_icon_small(), 0);
+        lv_obj_set_style_text_color(s_detail_shuffle_icon, lv_color_hex(0x8fd3ff), 0);
+        lv_label_set_text(s_detail_shuffle_icon, ICON_SHUFFLE);
+        lv_obj_align_to(s_detail_shuffle_icon, battery_group, LV_ALIGN_OUT_BOTTOM_MID, 0, 2);
+        lv_obj_remove_flag(s_detail_shuffle_icon, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_add_flag(s_detail_shuffle_icon, LV_OBJ_FLAG_HIDDEN);
 #undef DETAIL_BADGE_WIDTH
 #undef DETAIL_BADGE_MARGIN
 #undef DETAIL_DB_LABEL_WIDTH
@@ -2710,6 +2735,27 @@ static void apply_state(const struct ui_state *state) {
             lv_obj_add_flag(s_detail_next_title_label, LV_OBJ_FLAG_HIDDEN);
         }
     }
+#if !TARGET_PC
+    if (s_detail_repeat_icon) {
+        bool repeat_on = state->repeat_mode == UI_REPEAT_ALL || state->repeat_mode == UI_REPEAT_ONE;
+        if (repeat_on) {
+            const char *glyph = state->repeat_mode == UI_REPEAT_ONE ? ICON_REPEAT_ONE : ICON_REPEAT;
+            if (strcmp(lv_label_get_text(s_detail_repeat_icon), glyph) != 0) {
+                lv_label_set_text(s_detail_repeat_icon, glyph);
+            }
+            lv_obj_remove_flag(s_detail_repeat_icon, LV_OBJ_FLAG_HIDDEN);
+        } else {
+            lv_obj_add_flag(s_detail_repeat_icon, LV_OBJ_FLAG_HIDDEN);
+        }
+    }
+    if (s_detail_shuffle_icon) {
+        if (state->shuffle) {
+            lv_obj_remove_flag(s_detail_shuffle_icon, LV_OBJ_FLAG_HIDDEN);
+        } else {
+            lv_obj_add_flag(s_detail_shuffle_icon, LV_OBJ_FLAG_HIDDEN);
+        }
+    }
+#endif
     if (s_detail_next_artist_label) {
         bool has_next_artist = has_next_track && state->next_line2[0] != '\0';
         lv_label_set_text(s_detail_next_artist_label, has_next_artist ? state->next_line2 : "");
@@ -3735,6 +3781,14 @@ void ui_set_next_track(const char *title, const char *artist) {
         s_pending.next_line1[0] = '\0';
         s_pending.next_line2[0] = '\0';
     }
+    s_dirty = true;
+    os_mutex_unlock(&s_state_lock);
+}
+
+void ui_set_play_modes(uint8_t repeat_mode, bool shuffle) {
+    os_mutex_lock(&s_state_lock);
+    s_pending.repeat_mode = repeat_mode;
+    s_pending.shuffle = shuffle;
     s_dirty = true;
     os_mutex_unlock(&s_state_lock);
 }
