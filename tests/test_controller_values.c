@@ -235,6 +235,35 @@ static void test_media_forwarding_and_artwork(void) {
     assert(s_artwork_count == 6);
 }
 
+static bool s_test_suppressed;
+static bool test_suppress(void) { return s_test_suppressed; }
+
+/* Vinyl hand-back (3 Dec 2026): media dropped while suppressed must be
+ * redrawn at once when the suppressing source lets go. */
+static void test_replay_after_suppression(void) {
+    reset_trace();
+    controller_view_compat_reset();
+    controller_view_compat_set_suppress_fn(test_suppress);
+
+    s_test_suppressed = true;
+    controller_media_view_t media = media_with_artwork("roon-art", 3);
+    controller_view_compat_apply_media(&media);
+    assert(s_presentation.count == 0);
+    assert(s_artwork_count == 0);
+    controller_view_compat_replay_last();  /* still suppressed: no-op */
+    assert(s_presentation.count == 0);
+
+    s_test_suppressed = false;
+    controller_view_compat_reset();
+    controller_view_compat_replay_last();
+    assert(s_presentation.count == 1);
+    assert(strcmp(s_presentation.line1, "primary") == 0);
+    assert(s_artwork_count == 1);
+    assert(strcmp(s_artwork_trace[0], "roon-art") == 0);
+
+    controller_view_compat_set_suppress_fn(NULL);
+}
+
 static void test_connectivity_mapping(void) {
     reset_trace();
     controller_connectivity_view_t connectivity;
@@ -325,6 +354,7 @@ int main(void) {
     test_owned_bounded_values();
     test_media_forwarding_and_artwork();
     test_connectivity_mapping();
+    test_replay_after_suppression();
     test_media_enrichment_mapping();
     test_command_values();
     puts("controller value contracts passed");

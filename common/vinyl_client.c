@@ -102,6 +102,10 @@ static void hand_back_to_roon(void *arg) {
     (void)arg;
     controller_presentation_set_artwork("");
     controller_view_compat_reset();
+    // Redraw Roon's latest now-playing (the bridge kept polling while Vinyl
+    // owned the screen) so "Vinyl / Nothing playing" doesn't linger on the
+    // Music screen until the next poll (3 Dec 2026).
+    controller_view_compat_replay_last();
 }
 
 static void set_showing(bool showing) {

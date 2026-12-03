@@ -30,6 +30,15 @@ void controller_view_compat_set_suppress_fn(controller_view_compat_suppress_fn_t
 /* Reset only compatibility bookkeeping; no renderer call is made. */
 void controller_view_compat_reset(void);
 
+/*
+ * Re-apply the most recent media and enrichment patches, including ones that
+ * arrived (and were dropped) while suppressed. Call when the suppressing
+ * source hands the display back, so the bridge's latest now-playing shows at
+ * once instead of the other source's text lingering until the next poll.
+ * No-op while still suppressed or before any patch has arrived.
+ */
+void controller_view_compat_replay_last(void);
+
 #ifdef __cplusplus
 }
 #endif

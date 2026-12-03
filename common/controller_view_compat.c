@@ -15,6 +15,12 @@ static bool suppressed(void) {
     return s_suppress && s_suppress();
 }
 
+/* Latest patches, kept even while suppressed - see controller_view_compat_replay_last(). */
+static controller_media_view_t s_last_media;
+static bool s_have_last_media;
+static controller_media_enrichment_view_t s_last_enrichment;
+static bool s_have_last_enrichment;
+
 static char s_last_artwork_ref[CONTROLLER_ARTWORK_REF_CAPACITY];
 static uint32_t s_last_artwork_generation;
 
@@ -48,7 +54,14 @@ static void apply_artwork(const controller_media_view_t *view) {
 }
 
 void controller_view_compat_apply_media(const controller_media_view_t *view) {
-    if (!view || suppressed()) {
+    if (!view) {
+        return;
+    }
+    if (view != &s_last_media) {
+        s_last_media = *view;
+        s_have_last_media = true;
+    }
+    if (suppressed()) {
         return;
     }
 
@@ -68,7 +81,14 @@ void controller_view_compat_apply_media(const controller_media_view_t *view) {
 
 void controller_view_compat_apply_media_enrichment(
     const controller_media_enrichment_view_t *view) {
-    if (!view || suppressed()) {
+    if (!view) {
+        return;
+    }
+    if (view != &s_last_enrichment) {
+        s_last_enrichment = *view;
+        s_have_last_enrichment = true;
+    }
+    if (suppressed()) {
         return;
     }
 
@@ -78,6 +98,18 @@ void controller_view_compat_apply_media_enrichment(
         view->album_year,
         view->bit_info,
         view->next_track_none);
+}
+
+void controller_view_compat_replay_last(void) {
+    if (suppressed()) {
+        return;
+    }
+    if (s_have_last_media) {
+        controller_view_compat_apply_media(&s_last_media);
+    }
+    if (s_have_last_enrichment) {
+        controller_view_compat_apply_media_enrichment(&s_last_enrichment);
+    }
 }
 
 void controller_view_compat_apply_connectivity(
