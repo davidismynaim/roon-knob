@@ -25,14 +25,19 @@ bool ha_source_client_select(const char *option) {
         // Not instantaneous server-side like Lounge's plain state write -
         // script.venu360_select_input runs a real break-before-make
         // sequence through the DBX bridge (mute the inactive source,
-        // verify, unmute the new one). Confirmation only arrives on the
-        // next sensor.venu360_inputs poll - same optimistic-then-reconcile
-        // handling source_picker_client.c already applies to Lounge covers
-        // this fine, nothing extra needed here.
+        // verify, unmute the new one), ~7 s. Started with script.turn_on
+        // so this call returns at once: calling the script directly makes
+        // HA hold the request open until the script finishes, which held
+        // back the optimistic screen switch by the whole 7 s. The outcome
+        // is not lost - the script never fails the call (its DBX step is
+        // continue_on_error) and reports through sensor.venu360_input_display,
+        // which the next poll reads.
         snprintf(url, sizeof(url),
-                 "http://%s/api/services/script/venu360_select_input",
-                 cfg.host);
-        snprintf(body, sizeof(body), "{\"source\":\"%s\"}", option);
+                 "http://%s/api/services/script/turn_on", cfg.host);
+        snprintf(body, sizeof(body),
+                 "{\"entity_id\":\"script.venu360_select_input\","
+                 "\"variables\":{\"source\":\"%s\"}}",
+                 option);
     } else {
         snprintf(url, sizeof(url),
                  "http://%s/api/services/input_select/select_option",

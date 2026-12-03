@@ -1456,6 +1456,13 @@ void bridge_client_set_network_ready(bool ready) {
     if (ready) {
         LOGI("Device state: %s -> CONNECTED (network ready)", device_state_name(s_device_state));
         s_device_state = DEVICE_STATE_CONNECTED;  // Transition: WiFi connected, zones not yet loaded
+        // GOT_IP also fires on a WiFi re-join or DHCP renew with no failed
+        // poll in between, so nothing else would re-fetch the zone list and
+        // the dial sat on "Loading zones..." with seek/Roon volume refused
+        // (seen 3 Dec 2026). Force the next poll to reload zones; it keeps
+        // the selected zone (refresh_zone_label(true) prefers it) and moves
+        // to OPERATIONAL, which clears this status.
+        s_state.zone_resolved = false;
         network_status = "Loading zones...";
         s_trigger_poll = true;  // Trigger immediate poll when network becomes ready
         os_event_set(&s_poll_event);

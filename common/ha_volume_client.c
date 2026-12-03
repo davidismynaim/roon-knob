@@ -356,7 +356,12 @@ static bool poll_source_once(const rk_ha_cfg_t *cfg) {
     bool dining = room_cfg_get_current() == RK_ROOM_DINING;
     char url[128];
     snprintf(url, sizeof(url), "http://%s/api/states/%s", cfg->host,
-             dining ? "sensor.venu360_inputs" : "input_select.audio_input");
+             // Dining: the display sensor, not the raw DBX readback - it reports the
+             // requested source while script.venu360_select_input's ~7 s switch is
+             // still running, so this poll confirms an optimistic pick instead of
+             // flipping it back, and switches made from the dashboard/remote show up
+             // on the next poll (HA package venu360.yaml, 3 Dec 2026).
+             dining ? "sensor.venu360_input_display" : "input_select.audio_input");
 
     char *resp = NULL;
     size_t resp_len = 0;
